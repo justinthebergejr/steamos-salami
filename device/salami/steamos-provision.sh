@@ -100,7 +100,7 @@ EOF
 chmod 755 "$R/usr/local/sbin/salami-usb-debug"
 cat > "$U/salami-usb-debug.service" <<'EOF'
 [Unit]
-Description=SalamiOS USB debug link
+Description=USB debug link (salami)
 After=sys-kernel-config.mount
 [Service]
 ExecStart=/usr/local/sbin/salami-usb-debug
@@ -123,7 +123,7 @@ mkdir -p "$R/usr/local/lib/salami" "$E/systemd/user/gamescope-session.service.d"
 # Valve's preamble (stats pipe, ready notification, cleanup, env) up to the argument list.
 awk '/^GAMESCOPE_ARGS=\(/{exit} {print}' "$R/usr/lib/steamos/gamescope-session" > "$R/usr/local/lib/salami/gamescope-session"
 cat >> "$R/usr/local/lib/salami/gamescope-session" <<'EOF'
-# SalamiOS: Steam Deck session environment (as Aston Linux tools/aston-gamescope-session).
+# OnePlus 11 port: Steam Deck session environment (as Aston Linux tools/aston-gamescope-session).
 mkdir -p "$HOME/.config/gamescope"
 export GAMESCOPE_MODE_SAVE_FILE="$HOME/.config/gamescope/modes.cfg"
 export GAMESCOPE_PATCHED_EDID_FILE="$HOME/.config/gamescope/edid.bin"
@@ -136,7 +136,7 @@ export STEAM_GAMESCOPE_COLOR_MANAGED=1 STEAM_GAMESCOPE_VIRTUAL_WHITE=1 STEAM_GAM
 export STEAM_GAMESCOPE_HAS_TEARING_SUPPORT=1 STEAM_GAMESCOPE_TEARING_SUPPORTED=1
 export STEAM_ENABLE_VOLUME_HANDLER=1 STEAM_ALLOW_DRIVE_UNMOUNT=1 STEAM_DISABLE_AUDIO_DEVICE_SWITCHING=1
 export SRT_URLOPEN_PREFER_STEAM=1 SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS=0 vk_xwayland_wait_ready=false
-# SalamiOS: OnePlus 11 portrait 1440x3216 DSI panel, landscape UI at half resolution.
+# OnePlus 11 portrait 1440x3216 DSI panel, landscape UI at half resolution.
 GAMESCOPE_ARGS=(
   --backend drm
   --prefer-output DSI-1
@@ -167,7 +167,7 @@ EOF
 chmod 755 "$R/usr/local/lib/salami/gamescope-onready"
 printf '[Service]\nExecStart=\nExecStart=/usr/local/lib/salami/gamescope-session\nTimeoutStartSec=60\n' \
     > "$E/systemd/user/gamescope-session.service.d/salami.conf"
-printf '[Unit]\nDescription=Gamescope Session (SalamiOS)\n' > "$E/systemd/user/gamescope-session.target.d/salami.conf"
+printf '[Unit]\nDescription=Gamescope Session (OnePlus 11 port)\n' > "$E/systemd/user/gamescope-session.target.d/salami.conf"
 # Steam's health check re-extracts ~/.local/share/Steam (with Valve's VR flags) and the
 # stock unit only copies RUNSTEAM.sh when newer; force our copy after those steps.
 # Valve's disable_bootstrapper.conf passes -skipinitialbootstrap, which leaves the
@@ -181,7 +181,7 @@ echo "== seat access"
 grep -q '^seat:.*steamos' "$E/group" || sed -i 's/^\(seat:[^:]*:[^:]*:\)\(.*\)$/\1\2,steamos/; s/^\(seat:[^:]*:[^:]*:\),steamos$/\1steamos/' "$E/group"
 
 echo "== reboots"
-# boot_b holds the SalamiOS kernel (flashed 2026-12-09 with owner approval), so a
+# boot_b holds the OnePlus 11 port kernel (flashed 2026-12-09 with owner approval), so a
 # plain reboot returns here. Before that flash, reboots had to land in fastboot so
 # Android never saw this userdata. If boot_b is restored to Android, restore
 # /etc/tmpfiles.d/salami-reboot-bootloader.conf ("f /run/systemd/reboot-param 0644 root root - bootloader").
@@ -299,7 +299,7 @@ sys.exit(main())
 SALAMI_EOF
 cat > "$U/salami-boot-success.service" <<'SALAMI_EOF'
 [Unit]
-Description=SalamiOS: mark the active A/B boot slot successful (Android boot_control equivalent)
+Description=OnePlus 11 port: mark the active A/B boot slot successful (Android boot_control equivalent)
 # Without this ABL counts slot retries down to 0 and falls back to the other
 # (Android) slot after ~7 boots.
 After=local-fs.target salami-steam.service
@@ -318,7 +318,7 @@ echo "== updater stub (Valve's A/B updater would overwrite this adaptation)"
 for f in "$R/usr/bin/steamos-update" "$R/usr/lib/steamos/steamos-update"; do
     [ -e "$f" ] || continue
     [ -e "$f.valve" ] || mv "$f" "$f.valve"
-    printf '#!/bin/sh\n# SalamiOS: system updates are applied manually; mirror steamos-update exit codes.\nfor a in "$@"; do [ "$a" = "--supports-duplicate-detection" ] && exit 0; done\necho "No update available" >&2\nexit 7\n' > "$f"
+    printf '#!/bin/sh\n# OnePlus 11 port: system updates are applied manually; mirror steamos-update exit codes.\nfor a in "$@"; do [ "$a" = "--supports-duplicate-detection" ] && exit 0; done\necho "No update available" >&2\nexit 7\n' > "$f"
     chmod 755 "$f"
 done
 
@@ -502,7 +502,7 @@ echo "== session: Gamescope DRM + Steam (-gamepadui -steamos3) on the panel"
 mkdir -p "$R/usr/local/bin" "$R/usr/local/lib/salami"
 cat > "$R/usr/local/bin/salami-steam-desktop" <<'SALAMI_EOF'
 #!/bin/bash
-# SalamiOS launcher: Gamescope (DRM, DSI-1) + Steam in Gaming Mode.
+# Launcher: Gamescope (DRM, DSI-1) + Steam in Gaming Mode.
 # --steam makes gamescope treat Steam's windows as the overlay layer; without it
 # opening the overlay steals focus and games shrink/minimise (seen with
 # BattleBlock Theater). Two Xwaylands (Steam on :0, games on :1) keep the
@@ -553,7 +553,7 @@ SALAMI_EOF
 chmod 755 "$R/usr/local/bin/salami-steam-desktop" "$R/usr/local/lib/salami/salami-steam-ui-mode"
 cat > "$U/salami-steam.service" <<'SALAMI_EOF'
 [Unit]
-Description=SalamiOS Steam on the phone panel (Gamescope DRM + Steam)
+Description=Steam Gaming Mode on the phone panel (Gamescope DRM + Steam)
 # Not after network-online: that held Steam back ~11 s at boot; Steam copes with
 # Wi-Fi arriving later.
 After=systemd-user-sessions.service systemd-logind.service seatd.service salami-splash.service
@@ -677,7 +677,7 @@ exit 0
 SALAMI_EOF
 cat > "$U/salami-splash.service" <<'SALAMI_EOF'
 [Unit]
-Description=SalamiOS boot logo on the panel
+Description=Boot logo on the panel
 DefaultDependencies=no
 After=local-fs.target systemd-vconsole-setup.service
 Before=sysinit.target
@@ -693,19 +693,19 @@ chmod 755 "$R/usr/local/lib/salami/salami-splash-render" "$R/usr/local/lib/salam
 enable salami-splash.service sysinit.target
 mkdir -p "$E/systemd/system.conf.d" "$E/sysctl.d"
 cat > "$E/systemd/system.conf.d/50-salami-quiet.conf" <<'SALAMI_EOF'
-# SalamiOS: no boot status text over the boot logo on the panel console.
+# OnePlus 11 port: no boot status text over the boot logo on the panel console.
 [Manager]
 ShowStatus=no
 SALAMI_EOF
 cat > "$E/sysctl.d/50-salami-quiet-console.conf" <<'SALAMI_EOF'
-# SalamiOS: only critical kernel messages on the panel console.
+# OnePlus 11 port: only critical kernel messages on the panel console.
 kernel.printk = 3 4 1 7
 SALAMI_EOF
 # Desktop Mode: Steam asks steamos-manager, which writes SDDM's one-shot file;
 # SDDM is masked, so a path unit hands the request to the panel session.
 cat > "$R/usr/local/bin/salami-session" <<'SALAMI_EOF'
 #!/bin/bash
-# SalamiOS session dispatcher (ExecStart of salami-steam.service).
+# Session dispatcher (ExecStart of salami-steam.service).
 # salami-session-switch leaves /run/salami/desktop-once when Steam asked for
 # Desktop Mode; it is one-shot like SDDM's, so the next start is Gaming Mode.
 if [ -e /run/salami/desktop-once ]; then
@@ -757,7 +757,7 @@ exec systemctl --no-block restart salami-steam.service
 SALAMI_EOF
 cat > "$U/salami-session-switch.path" <<'SALAMI_EOF'
 [Unit]
-Description=SalamiOS: follow Steam's Switch to Desktop request
+Description=OnePlus 11 port: follow Steam's Switch to Desktop request
 
 [Path]
 PathExists=/etc/sddm.conf.d/zzt-steamos-temp-login.conf
@@ -767,7 +767,7 @@ WantedBy=multi-user.target
 SALAMI_EOF
 cat > "$U/salami-session-switch.service" <<'SALAMI_EOF'
 [Unit]
-Description=SalamiOS: restart the panel session into the requested mode
+Description=OnePlus 11 port: restart the panel session into the requested mode
 
 [Service]
 Type=oneshot
@@ -791,7 +791,7 @@ mask sddm.service
 enable salami-steam.service graphical.target
 enable salami-session-switch.path multi-user.target
 # Steam Frame image is a factory image: the first-run firmware step has nothing to do here.
-printf '#!/bin/sh\n# SalamiOS: no Valve controller/HMD firmware on this device.\nexit 0\n' > "$R/usr/bin/jupiter-initial-firmware-update"
+printf '#!/bin/sh\n# OnePlus 11 port: no Valve controller/HMD firmware on this device.\nexit 0\n' > "$R/usr/bin/jupiter-initial-firmware-update"
 chmod 755 "$R/usr/bin/jupiter-initial-firmware-update"
 # NetworkManager: the image selects iwd; this kernel/userspace pairing works with wpa_supplicant.
 mkdir -p "$E/NetworkManager/conf.d"
@@ -814,7 +814,7 @@ exit 0
 SALAMI_EOF
 cat > "$U/salami-nm-unbind-mac.path" <<'SALAMI_EOF'
 [Unit]
-Description=SalamiOS: keep Wi-Fi profiles independent of wlan0's MAC
+Description=OnePlus 11 port: keep Wi-Fi profiles independent of wlan0's MAC
 
 [Path]
 PathChanged=/etc/NetworkManager/system-connections
@@ -824,7 +824,7 @@ WantedBy=multi-user.target
 SALAMI_EOF
 cat > "$U/salami-nm-unbind-mac.service" <<'SALAMI_EOF'
 [Unit]
-Description=SalamiOS: drop MAC bindings from Wi-Fi profiles
+Description=OnePlus 11 port: drop MAC bindings from Wi-Fi profiles
 
 [Service]
 Type=oneshot
@@ -837,7 +837,7 @@ enable salami-nm-unbind-mac.path multi-user.target
 mkdir -p "$U/NetworkManager.service.d"
 cat > "$U/NetworkManager.service.d/50-salami-no-manual-stop.conf" <<'SALAMI_EOF'
 [Unit]
-# SalamiOS: Steam asks steamos-manager to switch the Wi-Fi backend on every
+# OnePlus 11 port: Steam asks steamos-manager to switch the Wi-Fi backend on every
 # start, which restarts NetworkManager (Wi-Fi drops; Plasma then shows no Wi-Fi).
 # wpa_supplicant is pinned by 99-zz-salami-wifi.conf, so refuse manual stop/restart.
 RefuseManualStop=yes
@@ -852,7 +852,7 @@ fi
 echo "== let the Steam user manage networks (WPA-Enterprise profiles)"
 mkdir -p "$E/polkit-1/rules.d"
 cat > "$E/polkit-1/rules.d/50-salami-networkmanager.rules" <<'SALAMI_EOF'
-// SalamiOS: the Steam session user manages networks from Gaming Mode
+// OnePlus 11 port: the Steam session user manages networks from Gaming Mode
 // (e.g. adding WPA-Enterprise profiles). Its session is started by
 // salami-steam.service rather than a display manager, so polkit does not
 // treat it as an active local session and NetworkManager refuses changes.

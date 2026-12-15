@@ -1,5 +1,5 @@
 [Unit]
-Description=SalamiOS: keep Wi-Fi profiles independent of wlan0's MAC
+Description=OnePlus 11 port: keep Wi-Fi profiles independent of wlan0's MAC
 
 [Path]
 PathChanged=/etc/NetworkManager/system-connections

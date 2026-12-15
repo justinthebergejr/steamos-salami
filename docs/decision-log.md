@@ -8,7 +8,7 @@ The mainline diagnostic had already been prototyped using PHB110 sources before 
 
 ## Carry diagnostic output in RAM
 
-Aston's init mounts storage, updates a vendor watchdog, configures a network gadget and starts a persistent userspace. Initial SalamiOS bring-up only needs to prove PID 1 executed and can restart. Our diagnostic mounts proc and sysfs, attempts devtmpfs, and writes a bounded marker to the console and kernel log. A matching board gets a 90-second window for serial observation. It never opens a UFS block device. The archive supplies console and kmsg nodes because the released downstream kernel omits devtmpfs. That kernel also needs gadget configuration and modules before an external USB observer can receive a marker.
+Aston's init mounts storage, updates a vendor watchdog, configures a network gadget and starts a persistent userspace. Initial OnePlus 11 port bring-up only needs to prove PID 1 executed and can restart. Our diagnostic mounts proc and sysfs, attempts devtmpfs, and writes a bounded marker to the console and kernel log. A matching board gets a 90-second window for serial observation. It never opens a UFS block device. The archive supplies console and kmsg nodes because the released downstream kernel omits devtmpfs. That kernel also needs gadget configuration and modules before an external USB observer can receive a marker.
 
 ## Keep Steam runtime and KABI changes behind the boot gate
 
@@ -24,16 +24,16 @@ The owner stated the phone's data is expendable and asked for a boot. `fastboot 
 
 ## One RAM boot for shell, display, power and GPU (2026-12-08)
 
-The owner asked for steps 1–4 together. With MODULES disabled, every tristate driver in the reference configuration became built-in. That covers DRM/DPU/DSI, the AMB670YF07 panel, UFS, remoteproc, battmgr and UCSI. One image could then test everything, with firmware supplied at runtime. Firmware that cannot be redistributed (ADSP/CDSP, a740 zap) came from the phone's own modem_b and vendor_b partitions, mounted read-only from the RAM shell, rather than from third-party mirrors. Vulkan was tested with distribution Mesa (Alpine 3.22, Mesa 25.1.9) pushed into tmpfs, instead of building Mesa. The owner chose userdata as the SalamiOS root for Stage 4.
+The owner asked for steps 1–4 together. With MODULES disabled, every tristate driver in the reference configuration became built-in. That covers DRM/DPU/DSI, the AMB670YF07 panel, UFS, remoteproc, battmgr and UCSI. One image could then test everything, with firmware supplied at runtime. Firmware that cannot be redistributed (ADSP/CDSP, a740 zap) came from the phone's own modem_b and vendor_b partitions, mounted read-only from the RAM shell, rather than from third-party mirrors. Vulkan was tested with distribution Mesa (Alpine 3.22, Mesa 25.1.9) pushed into tmpfs, instead of building Mesa. The owner chose userdata as the OnePlus 11 port root for Stage 4.
 
-## Flash boot_b with the SalamiOS kernel (2026-12-09)
+## Flash boot_b with the OnePlus 11 port kernel (2026-12-09)
 
-The owner wanted the phone to boot into SteamOS without a PC and approved this specific operation: `fastboot flash boot_b`. Userdata already held the SalamiOS rootfs, so crDroid on slot b could not have run usefully anyway. The image is built with INITRAMFS_FORCE and CMDLINE_FORCE, so vendor_boot and init_boot ramdisks and the bootloader cmdline do not matter, and a flashed boot behaves like `fastboot boot`. Before flashing, boot_b was read back from the running SalamiOS and its sha256 compared with the on-device read (`private/backup/boot_b-crdroid.img`). Slot a, recovery, vendor_boot, init_boot, dtbo and the firmware partitions were not touched. Reboots no longer redirect to fastboot. Rollback is Vol-down+Power → fastboot → reflash the backup.
+The owner wanted the phone to boot into SteamOS without a PC and approved this specific operation: `fastboot flash boot_b`. Userdata already held the OnePlus 11 port rootfs, so crDroid on slot b could not have run usefully anyway. The image is built with INITRAMFS_FORCE and CMDLINE_FORCE, so vendor_boot and init_boot ramdisks and the bootloader cmdline do not matter, and a flashed boot behaves like `fastboot boot`. Before flashing, boot_b was read back from the running OnePlus 11 port and its sha256 compared with the on-device read (`private/backup/boot_b-crdroid.img`). Slot a, recovery, vendor_boot, init_boot, dtbo and the firmware partitions were not touched. Reboots no longer redirect to fastboot. Rollback is Vol-down+Power → fastboot → reflash the backup.
 
 ## Desktop Mode without SDDM (2026-12-09)
 
 Steam's Switch to Desktop goes through steamos-manager, which writes SDDM's one-shot autologin file and expects SDDM to restart the session. The phone runs Steam from salami-steam.service with SDDM masked, so instead of re-enabling SDDM, a path unit consumes that file and restarts the service into Plasma Wayland. That keeps the boot path we have already proven. KWin uses logind directly, not seatd, so the service became a seat0/tty1 logind session (the cage@.service pattern).
 
-## Mark the A/B slot successful from SalamiOS (2026-12-10)
+## Mark the A/B slot successful from SteamOS (2026-12-10)
 
 Persistent boot from boot_b reverted to slot a after 7 boots, because nothing performed Android's mark-boot-successful step. Options considered: running `fastboot set_active b` periodically (it only resets the counter), changing the slot layout or bootloader (out of scope and riskier), or doing what QCOM's boot_control HAL does, which is setting the GPT attribute bits. We chose the HAL equivalent. It edits only the boot_X attribute field, refuses to run if the backup GPT differs in anything other than slot attributes, and verifies both copies after writing. The owner approved both the slot switch and the persistent GPT attribute write.

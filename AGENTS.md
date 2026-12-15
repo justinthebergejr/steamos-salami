@@ -3,7 +3,7 @@
 ## Mission
 Act as the lead systems engineer and implement a working, reproducible native ARM64 SteamOS gaming port for the OnePlus 11 5G (SM8550, Adreno 740). Prioritize maximum **sustained real gaming performance**, direct hardware access, compatibility, and recoverability. Do not merely write a proposal: inspect sources, implement patches, build artifacts, run available tests, and maintain evidence. No Android host, VM, chroot-on-Android, or remote streaming qualifies as the final solution. A downstream Android-derived Linux kernel is acceptable and preferred initially; Android userspace is not required.
 
-The owner wants the fastest practical route to a working gaming system, not kernel purity. Working title: SalamiOS. This is an unofficial project; do not imply Valve endorsement.
+The owner wants the fastest practical route to a working gaming system, not kernel purity. This is an unofficial project; do not imply Valve endorsement.
 
 ## Non-negotiable operating rules
 - Work autonomously on reversible host-side tasks. Inspect existing workspace and preserve user changes. Do not reset, clean, overwrite, commit, push, publish, or open PRs without authorization. Never expose credentials or personal device identifiers in logs.

@@ -55,7 +55,7 @@ int main(void)
 
     char message[256];
     snprintf(message, sizeof(message),
-             "SalamiOS diagnostic PID 1: board=%s arch=%s proc=%s sysfs=%s devtmpfs=%s\r\n",
+             "salami diagnostic PID 1: board=%s arch=%s proc=%s sysfs=%s devtmpfs=%s\r\n",
              salami ? "salami" : "other", kernel.machine,
              proc_ready ? "ok" : "failed", sys_ready ? "ok" : "failed",
              dev_ready ? "ok" : "failed");
@@ -81,7 +81,7 @@ int main(void)
         }
     }
 
-    puts("SalamiOS diagnostic restarting");
+    puts("salami diagnostic restarting");
     fflush(stdout);
     if (reboot(RB_AUTOBOOT) < 0)
         perror("reboot");

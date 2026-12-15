@@ -1,5 +1,5 @@
 [Unit]
-Description=SalamiOS: restart the panel session into the requested mode
+Description=OnePlus 11 port: restart the panel session into the requested mode
 
 [Service]
 Type=oneshot

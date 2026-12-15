@@ -1,4 +1,4 @@
-# SalamiOS bring-up status
+# SteamOS on OnePlus 11: bring-up status
 
 **2026-12-09 01:45 EST — Owner-verified: the Steam UI is on the OnePlus 11 panel.** It works through the fallback launcher `device/salami/salami-steam-desktop`, which runs Gamescope (DRM, DSI-1) and then `/usr/bin/steam -steamos3`, started with `systemd-run --uid=1000 -p PAMName=login`. In Valve's Deck session, Steam installs the Deck client (668 MB; needs `STEAM_EXTRA_ARGS=` and the stuck `-child-update-ui` killed) but keeps Big Picture unmapped. Root cause not yet found.
 
@@ -48,7 +48,7 @@ Not yet verified: touch input, audio, Wi-Fi/Bluetooth, a sustained thermal load,
 | Pre-test | `fastboot getvar`: current-slot b, unlocked yes, product kalama. crDroid 13.0, incremental 1792510123 |
 | Artifact | `artifacts/target/salami-cph2451-diagnostic.img`, 89,743,360 bytes, SHA-256 `e8d5c175057a195d4d8bb14d67e125ac062f513f7dbab5d6960fa061b9e02f36`. Built by `scripts/build-target-diagnostic.sh` |
 | Boot | `fastboot boot` returned OKAY at 22:49:46. Within 4 s Windows enumerated `USB\VID_0525&PID_A4A7` (Linux g_serial) as COM3 |
-| Native PID 1 | COM3 read `SalamiOS diagnostic PID 1: board=salami arch=aarch64 proc=ok sysfs=ok devtmpfs=ok` repeatedly at 1 Hz |
+| Native PID 1 | COM3 read `salami diagnostic PID 1: board=salami arch=aarch64 proc=ok sysfs=ok devtmpfs=ok` repeatedly at 1 Hz |
 | Rollback | Gadget disconnected at 22:53:34, adb returned 22:53:50. `sys.boot_completed=1`, slot `_b`, incremental 1792510123, kernel `5.15.220-g7ec40be85325`. Original state confirmed |
 
 The image is the pinned mainline kernel `f2941a66` with the native-salami patch series `f0dde104`, configured as that port's own build does: defconfig + qcom.config + `kernel/kernel.config`, modules off, legacy g_serial on. One change from the reference: the fdt-handoff predicate targets `oplusboot.prjname=22861` instead of 22811. Lineage's salami overlay lists 22811 and 22861 under one board description, and the handoff imports memory and reservations from the bootloader's tree. The ~4 min runtime exceeded the 90 s design because each per-second `close()` on ttyGS0 waits for the buffer to drain when no host is reading. The init should keep one fd open.
@@ -103,7 +103,7 @@ The implementation is in `boot/initramfs/init.c`, `configs/diagnostic-arm64.conf
 
 ## Next gate
 
-Stage 4 (SteamOS/Steam MVP). The owner chose to reformat `userdata` (sda14, ~186 GiB) as SalamiOS storage. That wipes crDroid data; the slots, firmware and bootloader stay untouched. Confirm with the owner immediately before running mkfs. The kernel stays RAM-booted with `fastboot boot`, and the root lives on userdata, so no boot partition needs flashing. Required work: an ARM64 rootfs with Mesa Turnip, Gamescope and FEX; an authorized Steam ARM64 client or SteamOS ARM userspace (check Valve's Steam Frame image and its license); phone firmware installed in the rootfs; and a thermal guard before any game load.
+Stage 4 (SteamOS/Steam MVP). The owner chose to reformat `userdata` (sda14, ~186 GiB) as OnePlus 11 port storage. That wipes crDroid data; the slots, firmware and bootloader stay untouched. Confirm with the owner immediately before running mkfs. The kernel stays RAM-booted with `fastboot boot`, and the root lives on userdata, so no boot partition needs flashing. Required work: an ARM64 rootfs with Mesa Turnip, Gamescope and FEX; an authorized Steam ARM64 client or SteamOS ARM userspace (check Valve's Steam Frame image and its license); phone firmware installed in the rootfs; and a thermal guard before any game load.
 
 ## 2026-12-09 14:28 UTC — OOBE loop fixed, Steam sign-in screen reached (target-verified via webcam)
 - Root cause: the Steam Frame image ships `/etc/steamos-oobe-image`. Steam's `SteamClient.System.IsDeckFactoryImage()` returns true when it exists, and `GetOOBEStage1Complete()` = `oobe_completed && !IsDeckFactoryImage()`, so setup could never complete (the RestartPC was a red herring).
@@ -155,7 +155,7 @@ Stage 4 (SteamOS/Steam MVP). The owner chose to reformat `userdata` (sda14, ~186
 - Next: on approval, flash boot_b, drop `/etc/tmpfiles.d/salami-reboot-bootloader.conf` (reboots should then boot SteamOS), verify cold boot without PC. Rollback: Vol-down+Power → fastboot → `fastboot flash boot_b private/backup/boot_b-crdroid.img`.
 
 ## 2026-12-09 ~18:15 (phone clock) — persistent boot (target-verified)
-- Owner approved `fastboot flash boot_b artifacts/target/salami-cph2451-steamos.img` (sha256 59a93978…). Flashed OK. Cold boots and `systemctl reboot` now come up in SalamiOS Gaming Mode without the PC (verified three times). Reboot-to-fastboot tmpfile removed (`/etc/salami-reboot-bootloader.conf.disabled` on the phone). Rollback: Vol-down+Power → fastboot → `fastboot flash boot_b private/backup/boot_b-crdroid.img` (sha256 113d410d…).
+- Owner approved `fastboot flash boot_b artifacts/target/salami-cph2451-steamos.img` (sha256 59a93978…). Flashed OK. Cold boots and `systemctl reboot` now come up in OnePlus 11 port Gaming Mode without the PC (verified three times). Reboot-to-fastboot tmpfile removed (`/etc/salami-reboot-bootloader.conf.disabled` on the phone). Rollback: Vol-down+Power → fastboot → `fastboot flash boot_b private/backup/boot_b-crdroid.img` (sha256 113d410d…).
 - Black panel on the first Gamescope start after boot (image composited, CRTC active, backlight on; a service restart power-cycled the panel and fixed it). Fix: `ExecStartPre=+-` fbdev blank 4/0 power-cycle in salami-steam.service. Owner confirmed Steam visible after a cold boot.
 - Wi-Fi did not autoconnect after reboot: Steam bound eduroam to a MAC that differs from wlan0's (WCN7850 has no provisioned MAC; QCA default). Fix: NM `wifi.cloned-mac-address=stable` plus `salami-nm-unbind-mac.path`, which strips `mac-address=` from profiles. eduroam autoconnected on the next boot.
 - Desktop Mode verified via Steam's own path (see entry above). Provision script synced.
@@ -169,7 +169,7 @@ Stage 4 (SteamOS/Steam MVP). The owner chose to reformat `userdata` (sda14, ~186
 
 ## 2026-12-10 — slot fallback after ~7 boots: root cause and fix (target-verified)
 - Symptom: after power-off → unplug → power-on the panel stayed black; host saw 05c6:900e (Qualcomm crash-dump mode), looping. The owner reached fastboot with Vol-down+Power.
-- Root cause: `current-slot: a`. ABL A/B state lives in GPT attribute bits of boot_a/boot_b on LUN4 (/dev/sde): bits 48-49 priority, 50 active, 51-53 retries, 54 successful, 55 unbootable. Android's boot_control HAL marks each boot successful; SalamiOS never did. ABL counted boot_b retries 7→0, marked it unbootable (attr 0x0082…) and fell back to crDroid on slot a, which crashed into ramdump because userdata now holds SalamiOS. The power-off/unplug was incidental: it was simply the 7th boot.
+- Root cause: `current-slot: a`. ABL A/B state lives in GPT attribute bits of boot_a/boot_b on LUN4 (/dev/sde): bits 48-49 priority, 50 active, 51-53 retries, 54 successful, 55 unbootable. Android's boot_control HAL marks each boot successful; OnePlus 11 port never did. ABL counted boot_b retries 7→0, marked it unbootable (attr 0x0082…) and fell back to crDroid on slot a, which crashed into ramdump because userdata now holds OnePlus 11 port. The power-off/unplug was incidental: it was simply the 7th boot.
 - Fix (owner approved both): `fastboot set_active b`; `device/salami/salami-mark-boot-successful` + `salami-boot-success.service` (graphical.target, after salami-steam). These set successful=1, unbootable=0, retries=7 on the active boot_X entry. ABL updates only the primary GPT and leaves the backup's entries CRC stale, so the tool requires the backup entries to be byte-identical to the primary apart from the boot_a/boot_b attributes, then writes both copies identical with recomputed CRCs and re-verifies them. Result 0x0f7f000000000000, the same value boot_a had as the healthy active slot. Two further reboots: boot_b stays tries=7 successful=1.
 - Backups: `private/backup/sde-gpt-head6-tail5.bin` (LUN4 GPT before set_active, sha256 d59e4105…); on-phone `/var/lib/salami/sde-gpt-{head,tail}-pre.bin` (after set_active, before the first mark).
 - Host helper (unused, kept): `scripts/host/sahara-reset.py` sends a Sahara RESET to 05c6:900e. It needs a WinUSB driver.
@@ -192,5 +192,5 @@ Stage 4 (SteamOS/Steam MVP). The owner chose to reformat `userdata` (sda14, ~186
 - Build note: the steamos DTB step intermittently fails with a random "syntax error" line in sm8550.dtsi. Re-running after deleting `.sm8550-oneplus-salami.dtb.*` succeeds, probably a parallel make race on the .dts.tmp. Retry loop used.
 
 ## 2026-12-10 — sleep: assessed, deferred by owner
-- The kernel offers `freeze mem disk`, with mem_sleep `s2idle [deep]` (PSCI). rtc-pm8xxx is available for timed wake tests. The suspend targets are still masked and logind ignores the power key. Now that boot_b is persistent, a hung suspend recovers with a forced restart (Power+VolUp) into SalamiOS rather than Android.
+- The kernel offers `freeze mem disk`, with mem_sleep `s2idle [deep]` (PSCI). rtc-pm8xxx is available for timed wake tests. The suspend targets are still masked and logind ignores the power key. Now that boot_b is persistent, a hung suspend recovers with a forced restart (Power+VolUp) into OnePlus 11 port rather than Android.
 - Proposed: a timed `rtcwake -m freeze -s 15` test, then `deep`. If unreliable, fall back to a power-button screen-off/idle mode. Owner chose to wait; nothing was tried.

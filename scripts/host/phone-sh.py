@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one shell command on the SalamiOS RAM shell (BusyBox telnetd, 192.168.77.2:2323).
+"""Run one shell command on the salami RAM shell (BusyBox telnetd, 192.168.77.2:2323).
 
 Host-side helper. Usage: phone-sh.py 'command' [timeout_seconds]
 Prints the command's output between unique markers; strips telnet negotiation.

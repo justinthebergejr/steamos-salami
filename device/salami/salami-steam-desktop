@@ -1,5 +1,5 @@
 #!/bin/bash
-# SalamiOS launcher: Gamescope (DRM, DSI-1) + Steam in Gaming Mode.
+# Launcher: Gamescope (DRM, DSI-1) + Steam in Gaming Mode.
 # --steam makes gamescope treat Steam's windows as the overlay layer; without it
 # opening the overlay steals focus and games shrink/minimise (seen with
 # BattleBlock Theater). Two Xwaylands (Steam on :0, games on :1) keep the

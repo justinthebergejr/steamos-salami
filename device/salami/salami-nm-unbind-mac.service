@@ -1,5 +1,5 @@
 [Unit]
-Description=SalamiOS: drop MAC bindings from Wi-Fi profiles
+Description=OnePlus 11 port: drop MAC bindings from Wi-Fi profiles
 
 [Service]
 Type=oneshot

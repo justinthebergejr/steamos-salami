@@ -7,7 +7,7 @@ Prints byte count, SHA-256 of the stream and throughput.
 import hashlib, socket, sys, time, urllib.request
 
 url, port = sys.argv[1], int(sys.argv[2])
-req = urllib.request.Request(url, headers={"User-Agent": "salamios-fetch/1.0"})
+req = urllib.request.Request(url, headers={"User-Agent": "salami-fetch/1.0"})
 h, n, t = hashlib.sha256(), 0, time.time()
 with urllib.request.urlopen(req, timeout=60) as r, socket.create_connection(("192.168.77.2", port)) as s:
     total = int(r.headers.get("Content-Length", 0))

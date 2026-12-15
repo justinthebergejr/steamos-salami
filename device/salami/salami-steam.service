@@ -1,5 +1,5 @@
 [Unit]
-Description=SalamiOS Steam on the phone panel (Gamescope DRM + Steam)
+Description=Steam Gaming Mode on the phone panel (Gamescope DRM + Steam)
 # Not after network-online: that held Steam back ~11 s at boot; Steam copes with
 # Wi-Fi arriving later.
 After=systemd-user-sessions.service systemd-logind.service seatd.service salami-splash.service

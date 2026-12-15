@@ -1,4 +1,4 @@
-// SalamiOS: the Steam session user manages networks from Gaming Mode
+// OnePlus 11 port: the Steam session user manages networks from Gaming Mode
 // (e.g. adding WPA-Enterprise profiles). Its session is started by
 // salami-steam.service rather than a display manager, so polkit does not
 // treat it as an active local session and NetworkManager refuses changes.

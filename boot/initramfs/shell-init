@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
-# SalamiOS RAM shell for the CPH2451. Adapted from native-salami initramfs/init
+# salami RAM shell for the CPH2451. Adapted from native-salami initramfs/init
 # (f0dde104, GPL-2.0-only). Never mounts or writes internal storage by itself:
 # every UFS block device is forced read-only as it appears.
 # Recovery: the system reboots to the installed slot after 300 s unless the
@@ -52,7 +52,7 @@ mount -t tmpfs tmpfs /tmp
 mkdir -p /run/evidence
 exec >/run/evidence/init.log 2>&1
 say() { echo "$*"; echo "$*" > /dev/kmsg; echo "$*" > /dev/tty0 2>/dev/null; }
-say "SalamiOS RAM shell $(cat /etc/build-id) starting"
+say "salami RAM shell $(cat /etc/build-id) starting"
 
 # UFS LUNs appear asynchronously; keep every disk read-only for the first minute.
 (

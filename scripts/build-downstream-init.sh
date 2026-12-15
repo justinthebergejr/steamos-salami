@@ -40,7 +40,7 @@ log=$project/logs/downstream-qemu.log
 timeout 45s "${QEMU_AARCH64:-qemu-system-aarch64}" -M virt,gic-version=3 -cpu max -m 1024 \
     -nodefaults -display none -serial stdio -no-reboot -kernel "$work/boot/kernel" \
     -initrd "$work/repacked/ramdisk" -append 'console=ttyAMA0 rdinit=/init' > "$log" 2>&1
-grep -F 'SalamiOS diagnostic PID 1: board=other arch=aarch64 proc=ok sysfs=ok devtmpfs=failed' "$log"
+grep -F 'salami diagnostic PID 1: board=other arch=aarch64 proc=ok sysfs=ok devtmpfs=failed' "$log"
 grep -F 'reboot: Restarting system' "$log"
 cp "$image" "$project/artifacts/downstream/"
 (cd "$project/artifacts/downstream" && sha256sum salami-lineage-diagnostic-init_boot.img > SHA256SUMS)

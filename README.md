@@ -1,6 +1,6 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# SalamiOS — native SteamOS on the OnePlus 11
+# SteamOS on OnePlus 11
 
 An unofficial port of Valve's ARM64 SteamOS to the OnePlus 11 5G (`salami`, SM8550, Adreno 740). It runs natively on the phone, with no Android userspace, VM or streaming. It boots directly into Steam Gaming Mode and runs x86 games through FEX and Proton.
 

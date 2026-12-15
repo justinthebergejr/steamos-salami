@@ -1,5 +1,5 @@
 [Unit]
-Description=SalamiOS: follow Steam's Switch to Desktop request
+Description=OnePlus 11 port: follow Steam's Switch to Desktop request
 
 [Path]
 PathExists=/etc/sddm.conf.d/zzt-steamos-temp-login.conf
