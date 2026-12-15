@@ -1,0 +1,192 @@
+{
+  "repositories": [
+    {
+      "name": "lineage-salami",
+      "url": "https://github.com/LineageOS/android_device_oneplus_salami",
+      "commit": "3ddbdba61cc7ce500c4a6163dcdc4e9a5c3e86de",
+      "branch": "lineage-24.0",
+      "role": "salami board configuration",
+      "license": "Apache-2.0 configuration; vendor files separately licensed"
+    },
+    {
+      "name": "lineage-common",
+      "url": "https://github.com/LineageOS/android_device_oneplus_sm8550-common",
+      "commit": "cbe151e49ad3825a8eb8afc39543aff90e73d76e",
+      "branch": "lineage-24.0",
+      "role": "GKI build flags, modules and partition sizes",
+      "license": "mixed; see per-file notices"
+    },
+    {
+      "name": "sm8550",
+      "url": "https://github.com/LineageOS/android_kernel_oneplus_sm8550",
+      "commit": "a3039b28d0a92e6842fa58f9a74ba8e9fe4132f9",
+      "branch": "lineage-24.0",
+      "role": "released downstream kernel source",
+      "license": "GPL-2.0 with per-file exceptions"
+    },
+    {
+      "name": "sm8550-modules",
+      "url": "https://github.com/LineageOS/android_kernel_oneplus_sm8550-modules",
+      "commit": "9c16bd242fa00a4508c98908160602a314f20f0d",
+      "branch": "lineage-24.0",
+      "role": "vendor module sources and kernel symlink targets",
+      "license": "mixed; see per-file notices"
+    },
+    {
+      "name": "sm8550-devicetrees",
+      "url": "https://github.com/LineageOS/android_kernel_oneplus_sm8550-devicetrees",
+      "commit": "52c8ba59b1451707d0c9d666887d8ed7bea51a0a",
+      "branch": "lineage-24.0",
+      "role": "Qualcomm and Oplus board overlays",
+      "license": "mixed; see per-file notices"
+    },
+    {
+      "name": "hardware-oplus",
+      "url": "https://github.com/LineageOS/android_hardware_oplus",
+      "commit": "1ff34726fbe900056f49b5f767345dd65a1430ab",
+      "branch": "lineage-24.0",
+      "role": "Android-side reference from release manifest",
+      "license": "mixed; see per-file notices"
+    },
+    {
+      "name": "pixelworks",
+      "url": "https://github.com/LineageOS/android_hardware_pixelworks_interfaces",
+      "commit": "80fa86ece0ab820b02ff059bc1c1b1f9e5f219a3",
+      "branch": "lineage-24.0",
+      "role": "Iris interfaces from release manifest",
+      "license": "mixed; see per-file notices"
+    },
+    {
+      "name": "aosp-mkbootimg",
+      "url": "https://android.googlesource.com/platform/system/tools/mkbootimg",
+      "commit": "954bc3ead5e679005fddf3484d247f2557b3c2c9",
+      "branch": "detached (port CI pin)",
+      "role": "v4 pack and unpack",
+      "license": "Apache-2.0 tools; see individual notices"
+    },
+    {
+      "name": "mainline",
+      "url": "https://github.com/denialwm/linux-perpetua",
+      "commit": "f2941a66b02ad4e71ca2b219368bac57c8bf8c50",
+      "branch": "detached (port CI pin)",
+      "role": "optional mainline diagnostic kernel base",
+      "license": "GPL-2.0 with per-file exceptions"
+    },
+    {
+      "name": "native-salami",
+      "url": "https://github.com/qingzhou704/oneplus11-mainline-linux",
+      "commit": "f0dde104e823232dd484c0087749482767492068",
+      "branch": "main",
+      "role": "PHB110 DTS and kernel integration",
+      "license": "GPL-2.0-only integration; see NOTICE"
+    },
+    {
+      "name": "aston-linux",
+      "url": "https://github.com/Pixelgamer4k/aston-linux",
+      "commit": "3eaf10680176c460ddc460c58f6877c2ef7de8b0",
+      "branch": "main",
+      "role": "12R userspace, KGSL, KABI and recovery reference",
+      "license": "MIT project; upstream components retain their licenses"
+    },
+    {
+      "name": "aston-kernel-reference",
+      "url": "https://github.com/LineageOS/android_kernel_oneplus_sm8550",
+      "commit": "3caf896e6bc88cd4a06e4e99f8a399204db40885",
+      "branch": "lineage-23.2 reference",
+      "role": "Aston experiment only",
+      "license": "GPL-2.0 with per-file exceptions"
+    },
+    {
+      "name": "zaviya",
+      "url": "https://github.com/hashtagbasit/Zaviya",
+      "commit": "93cdeab9d79d6fb1b0df08f86df8b9dcf08715e9",
+      "branch": "main",
+      "role": "handheld integration reference",
+      "license": "mixed; see per-file notices"
+    },
+    {
+      "name": "salami-bootchain",
+      "url": "https://github.com/fpestudios48/salami-bootchain",
+      "commit": "439677df472778d5ac07a5b32b496a81a49eb048",
+      "branch": "main",
+      "role": "CPH2449 experiment log",
+      "license": "MIT documentation and data; GPL-2.0 patches"
+    },
+    {
+      "name": "salami-shell",
+      "url": "https://github.com/fpestudios48/salami-shell",
+      "commit": "4fb3097d05fba09131c26dd796e739f63bf94a16",
+      "branch": "main",
+      "role": "Sway userspace reference",
+      "license": "MIT; see NOTICE"
+    },
+    {
+      "name": "ynkcc-salami",
+      "url": "https://github.com/Ynkcc/salami-mainline",
+      "commit": "ffcc6079e7b695e7338887afbb9aeba7d3429cd0",
+      "branch": "main",
+      "role": "additional mainline comparison",
+      "license": "per-file; redistribution rights for scripts unverified"
+    },
+    {
+      "name": "crdroid-ota",
+      "url": "https://github.com/crdroidandroid/android_vendor_crDroidOTA",
+      "commit": "e453dd7996eecd397cf54b80427c324bbdc2d293",
+      "branch": "17.0",
+      "role": "published metadata for running installation",
+      "license": "upstream metadata; redistribution rights unverified"
+    },
+    {
+      "name": "crdroid-running-kernel",
+      "url": "https://github.com/crdroidandroid/android_kernel_oneplus_sm8550",
+      "commit": "7ec40be85325cd747f735c05478bf22df2241d82",
+      "branch": "17.0",
+      "role": "commit matching live kernel release suffix; binary hash unverified",
+      "license": "GPL-2.0 with per-file exceptions"
+    }
+  ],
+  "lineage_release": {
+    "device": "salami",
+    "date": "2026-12-04",
+    "base_url": "https://mirrorbits.lineageos.org/full/salami/20261204/",
+    "manifest_sha256": "6f43700d8c063f1c73997f8a4c78c02c1e51cc951d7f4958f536733317f01e3b",
+    "image_hashes": "configs/lineage-20261204.sha256"
+  },
+  "stage2_inputs": [
+    {
+      "name": "busybox-static",
+      "url": "http://ports.ubuntu.com/ubuntu-ports/pool/main/b/busybox/busybox-static_1.36.1-6ubuntu3.1_arm64.deb",
+      "deb_sha256": "d96535e0402c011e0ee43449799df2f4504d44b842e4f2b3a6cbc845508eaafc",
+      "binary_sha256": "52151e7f322f926b64049cdaa1410dc3ea6485525e0624b05813791c219ae933",
+      "role": "RAM shell userspace",
+      "license": "GPL-2.0"
+    },
+    {
+      "name": "linux-firmware qcom/a740_sqe.fw",
+      "url": "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/main/qcom/a740_sqe.fw",
+      "sha256": "96fee336424b139100fc60b5b45a907360e4b3936d7e1d00406b9bd80ca48473",
+      "role": "Adreno 740 CP microcode",
+      "license": "linux-firmware LICENSE.qcom; fetched from main, pin a commit before release"
+    },
+    {
+      "name": "linux-firmware qcom/gmu_gen70200.bin",
+      "url": "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/main/qcom/gmu_gen70200.bin",
+      "sha256": "1a2a419c39046d3141fc5fed5aa7f971de2db40cc7a1d89693c3e26fad64dd98",
+      "role": "Adreno 740 GMU firmware",
+      "license": "linux-firmware LICENSE.qcom; fetched from main, pin a commit before release"
+    },
+    {
+      "name": "Alpine v3.22 aarch64 test userspace",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22",
+      "tar_sha256": "ecf741229150bccba6a67d7dbeddc52fc14657461499f9e9c3985825d16eb441",
+      "role": "Mesa 25.1.9 Turnip/freedreno, vulkan-tools, kmscube; test-only, not shipped",
+      "license": "per-package (MIT for Mesa)"
+    },
+    {
+      "name": "device firmware (adsp, cdsp, a740_zap)",
+      "source": "owner's handset modem_b and vendor_b, read-only",
+      "role": "runtime firmware",
+      "license": "proprietary; kept in private/, never redistributed"
+    }
+  ]
+}

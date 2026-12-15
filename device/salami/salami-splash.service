@@ -1,0 +1,12 @@
+[Unit]
+Description=SalamiOS boot logo on the panel
+DefaultDependencies=no
+After=local-fs.target systemd-vconsole-setup.service
+Before=sysinit.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/salami/salami-splash
+
+[Install]
+WantedBy=sysinit.target

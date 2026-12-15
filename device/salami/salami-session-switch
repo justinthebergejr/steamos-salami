@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs as root when steamos-manager writes SDDM's one-shot autologin file
+# (Steam > Switch to Desktop). Consume it and restart the panel session.
+TEMP=/etc/sddm.conf.d/zzt-steamos-temp-login.conf
+install -d -o steamos -g steamos -m 0755 /run/salami
+if grep -qs '^Session=plasma' "$TEMP"; then
+    install -o steamos -g steamos -m 0644 /dev/null /run/salami/desktop-once
+fi
+rm -f "$TEMP"
+systemctl reset-failed salami-steam.service 2>/dev/null
+exec systemctl --no-block restart salami-steam.service

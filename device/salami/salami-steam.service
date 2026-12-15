@@ -1,0 +1,38 @@
+[Unit]
+Description=SalamiOS Steam on the phone panel (Gamescope DRM + Steam)
+# Not after network-online: that held Steam back ~11 s at boot; Steam copes with
+# Wi-Fi arriving later.
+After=systemd-user-sessions.service systemd-logind.service seatd.service salami-splash.service
+Wants=seatd.service
+Conflicts=sddm.service
+
+[Service]
+User=steamos
+PAMName=login
+# A seat0/VT session (like cage@.service) so logind activates it: KWin needs
+# that for DRM, and polkit then treats the panel user as the active local user.
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+Environment=XDG_SESSION_TYPE=wayland XDG_SESSION_CLASS=user
+WorkingDirectory=/home/steamos
+Environment=HOME=/home/steamos
+# First Gamescope start after boot left the panel dark (DRM state live, image
+# composited, panel black); a later restart power-cycles the panel and works.
+# Power-cycle it through fbdev before every start, then redraw the boot logo
+# (unblank repaints the console) so the panel is not black until Steam draws.
+ExecStartPre=+-/bin/sh -c "echo 4 > /sys/class/graphics/fb0/blank; sleep 0.3; echo 0 > /sys/class/graphics/fb0/blank; /usr/local/lib/salami/salami-splash"
+ExecStart=/usr/local/bin/salami-session
+Restart=always
+RestartSec=2
+# gamescope keeps polling after SIGTERM once Steam is gone; do not wait 90 s.
+TimeoutStopSec=6
+
+[Install]
+WantedBy=graphical.target

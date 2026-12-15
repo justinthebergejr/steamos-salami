@@ -1,0 +1,13 @@
+#!/bin/sh
+# Steam binds new Wi-Fi profiles to wlan0's current MAC, which is not the
+# permanent one here, so they never autoconnect after a reboot. Drop the binding.
+changed=0
+for f in /etc/NetworkManager/system-connections/*.nmconnection; do
+    [ -f "$f" ] || continue
+    if grep -q '^mac-address=' "$f"; then
+        sed -i '/^mac-address=/d' "$f"
+        changed=1
+    fi
+done
+[ "$changed" = 1 ] && nmcli connection reload
+exit 0

@@ -1,0 +1,10 @@
+// SalamiOS: the Steam session user manages networks from Gaming Mode
+// (e.g. adding WPA-Enterprise profiles). Its session is started by
+// salami-steam.service rather than a display manager, so polkit does not
+// treat it as an active local session and NetworkManager refuses changes.
+polkit.addRule(function(action, subject) {
+    if (action.id.indexOf("org.freedesktop.NetworkManager.") == 0 &&
+        subject.user == "steamos") {
+        return polkit.Result.YES;
+    }
+});

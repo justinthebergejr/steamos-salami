@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/ {
+	chosen { bootargs = "rdinit=/init loglevel=7"; };
+};

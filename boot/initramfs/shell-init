@@ -1,0 +1,99 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# SalamiOS RAM shell for the CPH2451. Adapted from native-salami initramfs/init
+# (f0dde104, GPL-2.0-only). Never mounts or writes internal storage by itself:
+# every UFS block device is forced read-only as it appears.
+# Recovery: the system reboots to the installed slot after 300 s unless the
+# host creates /run/keep. Any exit of this script also reboots.
+trap '/bin/busybox reboot -f' EXIT
+(
+    /bin/busybox sleep 300
+    [ -e /run/keep ] && exit 0
+    /bin/busybox reboot -f
+) &
+timer=$!
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+/bin/busybox --install -s /bin
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts /run /sys/kernel/config /mnt /tmp
+
+# SteamOS profile (/etc/salami-root names the partition): boot the system tree in
+# <partition>/steamos unless <partition>/salami-shell exists or the tree is missing.
+if [ -e /etc/salami-root ]; then
+    label=$(cat /etc/salami-root)
+    root=
+    for attempt in $(seq 20); do
+        for u in /sys/class/block/*/uevent; do
+            grep -Fqx "PARTNAME=$label" "$u" && { d=${u%/uevent}; root=/dev/${d##*/}; }
+        done
+        [ -n "$root" ] && break
+        sleep 1
+    done
+    mkdir -p /part /newroot
+    if [ -n "$root" ] && mount -t ext4 -o rw,noatime "$root" /part; then
+        if [ ! -e /part/salami-shell ] && [ -x /part/steamos/usr/lib/systemd/systemd ]; then
+            echo "salami: booting SteamOS from $root" > /dev/kmsg
+            mount --bind /part/steamos /newroot
+            for m in dev proc sys; do mount --move "/$m" "/newroot/$m"; done
+            kill "$timer" 2>/dev/null || true
+            trap - EXIT
+            exec switch_root /newroot /usr/lib/systemd/systemd
+        fi
+        umount /part
+    fi
+    echo "salami: SteamOS root not usable (${root:-not found}); RAM shell" > /dev/kmsg
+fi
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /run
+mount -t tmpfs tmpfs /tmp
+mkdir -p /run/evidence
+exec >/run/evidence/init.log 2>&1
+say() { echo "$*"; echo "$*" > /dev/kmsg; echo "$*" > /dev/tty0 2>/dev/null; }
+say "SalamiOS RAM shell $(cat /etc/build-id) starting"
+
+# UFS LUNs appear asynchronously; keep every disk read-only for the first minute.
+(
+    for second in $(seq 60); do
+        for b in /sys/class/block/sd*; do
+            [ -e "$b" ] && blockdev --setro "/dev/${b##*/}" 2>/dev/null
+        done
+        sleep 1
+    done
+) &
+
+hostname salami
+mount -t configfs configfs /sys/kernel/config
+/bin/salami-usb-gadget || say "USB gadget setup failed"
+ifconfig usb0 192.168.77.2 netmask 255.255.255.0 up
+cat > /run/udhcpd.conf <<'EOF'
+start 192.168.77.10
+end 192.168.77.10
+interface usb0
+option subnet 255.255.255.0
+option lease 600
+lease_file /run/udhcpd.leases
+pidfile /run/udhcpd.pid
+EOF
+touch /run/udhcpd.leases
+udhcpd /run/udhcpd.conf
+telnetd -b 192.168.77.2:2323 -l /bin/sh
+httpd -p 192.168.77.2:8080 -h /run/evidence
+# Serial fallback: a root shell on the ACM function (COMx on Windows).
+( while :; do getty -n -l /bin/sh 115200 ttyGS0 vt100; sleep 1; done ) &
+
+sleep 5
+uname -a > /run/evidence/uname.txt
+cat /proc/meminfo > /run/evidence/meminfo.txt
+ls -l /sys/class/drm /dev/dri > /run/evidence/drm.txt 2>&1
+for z in /sys/class/thermal/thermal_zone*; do
+    echo "${z##*/} $(cat "$z/type" 2>/dev/null) $(cat "$z/temp" 2>/dev/null)"
+done > /run/evidence/thermal.txt
+ls /sys/class/power_supply > /run/evidence/power.txt 2>&1
+ls /sys/class/remoteproc > /run/evidence/remoteproc.txt 2>&1
+ls -l /sys/class/block > /run/evidence/block.txt 2>&1
+dmesg > /run/evidence/dmesg.txt
+say "SALAMI_USB_SHELL_READY 192.168.77.2:2323 (telnet), :8080 (evidence)"
+while :; do sleep 3600; done

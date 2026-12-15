@@ -1,0 +1,9 @@
+#!/bin/bash
+# SalamiOS session dispatcher (ExecStart of salami-steam.service).
+# salami-session-switch leaves /run/salami/desktop-once when Steam asked for
+# Desktop Mode; it is one-shot like SDDM's, so the next start is Gaming Mode.
+if [ -e /run/salami/desktop-once ]; then
+    rm -f /run/salami/desktop-once
+    exec /usr/local/bin/salami-plasma-desktop
+fi
+exec /usr/local/bin/salami-steam-desktop

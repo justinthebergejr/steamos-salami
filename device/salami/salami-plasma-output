@@ -1,0 +1,8 @@
+#!/bin/bash
+# Rotate and scale the panel once KWin is up (kscreen keeps it afterwards).
+for _ in $(seq 60); do
+    if kscreen-doctor -o >/dev/null 2>&1; then
+        kscreen-doctor output.DSI-1.rotation.left output.DSI-1.scale.2 >/dev/null 2>&1 && exit 0
+    fi
+    sleep 1
+done

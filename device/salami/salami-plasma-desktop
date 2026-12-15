@@ -1,0 +1,16 @@
+#!/bin/bash
+# KDE Plasma (Wayland) directly on the phone panel. Logging out returns to
+# Gaming Mode because salami-steam.service restarts the session.
+export XDG_RUNTIME_DIR=/run/user/1000
+export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
+export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=KDE XDG_SESSION_DESKTOP=KDE
+export DESKTOP_SESSION=plasma LIBSEAT_BACKEND=seatd
+unset DISPLAY XAUTHORITY WAYLAND_DISPLAY
+# Undo what a previous Gaming Mode session put into the user manager.
+systemctl --user unset-environment XDG_DESKTOP_PORTAL_DIR GAMESCOPE_SESSION_TARGET \
+    DISPLAY XAUTHORITY WAYLAND_DISPLAY 2>/dev/null
+systemctl --user stop graphical-session.target 2>/dev/null
+systemctl --user reset-failed 2>/dev/null
+# Landscape panel; the native mode is portrait 1440x3216.
+/usr/local/lib/salami/salami-plasma-output &
+exec startplasma-wayland > /tmp/salami-plasma.log 2>&1

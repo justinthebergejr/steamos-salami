@@ -1,0 +1,68 @@
+#!/usr/bin/python3
+# Render the SteamOS boot logo (the image's own /usr/share/steamos/steamos.png)
+# into a raw XRGB8888 framebuffer image for the portrait 1440x3216 panel, shown
+# landscape like Gaming Mode. Stdlib only (no PIL in the image). One-time cost.
+import struct, sys, zlib
+
+SRC = sys.argv[1] if len(sys.argv) > 1 else "/usr/share/steamos/steamos.png"
+DST = sys.argv[2] if len(sys.argv) > 2 else "/var/lib/salami/splash.xrgb"
+ROT = sys.argv[3] if len(sys.argv) > 3 else "ccw"     # landscape -> panel rotation
+FW, FH = 1440, 3216            # panel framebuffer (portrait)
+LW, LH = FH, FW                # landscape canvas
+SCALE = 2
+
+def png_rgba(path):
+    d = open(path, "rb").read()
+    assert d[:8] == b"\x89PNG\r\n\x1a\n"
+    pos, idat = 8, b""
+    while pos < len(d):
+        n, t = struct.unpack(">I4s", d[pos:pos + 8])
+        c = d[pos + 8:pos + 8 + n]
+        if t == b"IHDR":
+            w, h, bd, ct, _, _, il = struct.unpack(">IIBBBBB", c)
+            assert bd == 8 and ct in (2, 6) and il == 0, "unsupported PNG"
+        elif t == b"IDAT":
+            idat += c
+        pos += 12 + n
+    bpp = 4 if ct == 6 else 3
+    raw, stride = zlib.decompress(idat), w * bpp
+    rows, prev, i = [], bytearray(stride), 0
+    for _ in range(h):
+        f, line = raw[i], bytearray(raw[i + 1:i + 1 + stride]); i += 1 + stride
+        for x in range(stride):
+            a = line[x - bpp] if x >= bpp else 0
+            b = prev[x]; c = prev[x - bpp] if x >= bpp else 0
+            if f == 1: line[x] = (line[x] + a) & 255
+            elif f == 2: line[x] = (line[x] + b) & 255
+            elif f == 3: line[x] = (line[x] + ((a + b) >> 1)) & 255
+            elif f == 4:
+                p = a + b - c; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        rows.append(line); prev = line
+    return w, h, bpp, rows
+
+w, h, bpp, rows = png_rgba(SRC)
+fb = bytearray(FW * FH * 4)
+ox, oy = (LW - w * SCALE) // 2, (LH - h * SCALE) // 2
+for sy in range(h):
+    r = rows[sy]
+    for sx in range(w):
+        R, G, B = r[sx * bpp], r[sx * bpp + 1], r[sx * bpp + 2]
+        if bpp == 4:
+            A = r[sx * bpp + 3]; R, G, B = R * A // 255, G * A // 255, B * A // 255
+        if not (R or G or B):
+            continue
+        px = bytes((B, G, R, 0))
+        for dy in range(SCALE):
+            ly = oy + sy * SCALE + dy
+            for dx in range(SCALE):
+                lx = ox + sx * SCALE + dx
+                if not (0 <= lx < LW and 0 <= ly < LH):
+                    continue
+                if ROT == "ccw":   # landscape top -> panel left edge
+                    x, y = ly, LW - 1 - lx
+                else:              # "cw": landscape top -> panel right edge
+                    x, y = LH - 1 - ly, lx
+                o = (y * FW + x) * 4
+                fb[o:o + 4] = px
+open(DST, "wb").write(fb)

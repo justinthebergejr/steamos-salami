@@ -1,0 +1,6 @@
+[Unit]
+Description=SalamiOS: restart the panel session into the requested mode
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/salami-session-switch

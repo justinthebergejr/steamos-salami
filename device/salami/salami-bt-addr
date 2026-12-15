@@ -1,0 +1,21 @@
+#!/bin/sh
+# WCN7850 comes up "unconfigured" without a public BD address (Android's
+# vendor HAL normally provides one). Derive a stable, locally administered
+# address from /etc/machine-id so pairings survive reboots. Never logged.
+# btmgmt only prints/acts reliably with a tty, so run it under script(1).
+# The controller can report "unconfigured" while its firmware is still
+# loading and then ignore the address, so retry until it is configured.
+set -u
+h=$(sha256sum /etc/machine-id | cut -c1-10)
+addr="02:$(printf '%s' "$h" | sed -E 's/(..)(..)(..)(..)(..)/\1:\2:\3:\4:\5/')"
+bm() { timeout 8 script -qec "btmgmt $*" /dev/null </dev/null 2>/dev/null; }
+for i in $(seq 1 60); do
+    if bm --index 0 config | grep -q 'missing options: public-address'; then
+        bm --index 0 public-addr "$addr" >/dev/null
+    elif bm info | grep -q 'hci0:.*Primary controller'; then
+        exit 0
+    fi
+    sleep 1
+done
+echo "Bluetooth controller did not become configured" >&2
+exit 1

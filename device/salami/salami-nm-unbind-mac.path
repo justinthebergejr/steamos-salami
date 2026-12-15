@@ -1,0 +1,8 @@
+[Unit]
+Description=SalamiOS: keep Wi-Fi profiles independent of wlan0's MAC
+
+[Path]
+PathChanged=/etc/NetworkManager/system-connections
+
+[Install]
+WantedBy=multi-user.target

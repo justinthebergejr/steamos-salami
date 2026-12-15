@@ -1,0 +1,107 @@
+#!/usr/bin/python3
+"""Mark the active boot slot as successfully booted (what Android's boot_control
+HAL does after every boot).
+
+Qualcomm ABL keeps A/B state in the GPT attribute bits of boot_a/boot_b
+(bit 48-49 priority, 50 active, 51-53 retries left, 54 successful,
+55 unbootable). If a slot is never marked successful, ABL counts its retries
+down to 0, marks it unbootable and falls back to the other slot.
+
+Only the 8-byte attribute field of the active boot_X entry changes. ABL itself
+updates slot attributes in the primary GPT and leaves the backup's entry CRC
+stale, so the backup is accepted only if it is byte-identical to the primary
+apart from boot_X attributes; both copies are then written identical with
+recomputed CRCs. Default is a dry run; pass --write to apply.
+"""
+import os
+import struct
+import sys
+import zlib
+
+DEV = os.environ.get("SALAMI_BOOT_LUN", "/dev/sde")
+SUCC, UNBOOT, ACTIVE = 1 << 54, 1 << 55, 1 << 50
+RETRY_MASK, RETRY_MAX = 0x7 << 51, 0x7 << 51
+
+
+def crc(b):
+    return zlib.crc32(b) & 0xFFFFFFFF
+
+
+def read_gpt(f, lba, bs, check_entries=True):
+    f.seek(lba * bs)
+    hdr = bytearray(f.read(bs))
+    assert hdr[:8] == b"EFI PART", f"no GPT header at LBA {lba}"
+    hsize = struct.unpack_from("<I", hdr, 12)[0]
+    h = bytearray(hdr[:hsize]); struct.pack_into("<I", h, 16, 0)
+    assert crc(bytes(h)) == struct.unpack_from("<I", hdr, 16)[0], f"bad header CRC at LBA {lba}"
+    alt, ent_lba, n, esz, ecrc = struct.unpack_from("<Q", hdr, 32)[0], *struct.unpack_from("<QIII", hdr, 72)
+    f.seek(ent_lba * bs)
+    ents = bytearray(f.read(n * esz))
+    if check_entries:
+        assert crc(bytes(ents)) == ecrc, f"bad entries CRC at LBA {lba}"
+    return hdr, hsize, alt, ent_lba, n, esz, ents
+
+
+def find(ents, n, esz, name):
+    for i in range(n):
+        e = ents[i * esz:(i + 1) * esz]
+        if e[:16] != bytes(16) and e[56:128].decode("utf-16le").rstrip("\0") == name:
+            return i
+    return None
+
+
+def main():
+    write = "--write" in sys.argv
+    bs = int(open(f"/sys/block/{os.path.basename(DEV)}/queue/logical_block_size").read())
+    with open(DEV, "r+b" if write else "rb") as f:
+        prim = read_gpt(f, 1, bs)
+        back = read_gpt(f, prim[2], bs, check_entries=False)
+        _, _, _, _, n, esz, ents = prim
+        slot = None
+        for s in ("a", "b"):
+            i = find(ents, n, esz, f"boot_{s}")
+            a = struct.unpack_from("<Q", ents, i * esz + 48)[0]
+            print(f"boot_{s}: attr={a:#018x} active={(a >> 50) & 1} tries={(a >> 51) & 7} "
+                  f"successful={(a >> 54) & 1} unbootable={(a >> 55) & 1}")
+            if a & ACTIVE:
+                slot = (s, i, a)
+        if not slot:
+            print("no active boot slot; nothing to do"); return 0
+        s, i, a = slot
+        new = (a | SUCC) & ~UNBOOT
+        new = (new & ~RETRY_MASK) | RETRY_MAX
+        if new == a:
+            print(f"boot_{s} already marked successful"); return 0
+        print(f"boot_{s}: {a:#018x} -> {new:#018x}" + ("" if write else " (dry run; --write to apply)"))
+        if not write:
+            return 0
+        struct.pack_into("<Q", ents, i * esz + 48, new)
+        be = back[6]
+        assert back[4:6] == prim[4:6] and len(be) == len(ents), "backup GPT layout differs"
+        for k in (f"boot_a", f"boot_b"):
+            j = find(be, n, esz, k)
+            assert j == find(ents, n, esz, k), "backup GPT order differs"
+        cmp_p, cmp_b = bytearray(ents), bytearray(be)
+        for k in ("boot_a", "boot_b"):
+            j = find(ents, n, esz, k)
+            cmp_p[j * esz + 48:j * esz + 56] = cmp_b[j * esz + 48:j * esz + 56] = bytes(8)
+        assert cmp_p == cmp_b, "backup GPT differs beyond boot slot attributes; not touching it"
+        be[:] = ents
+        for hdr, hsize, _, ent_lba, n2, esz2, e2 in (prim, back):
+            struct.pack_into("<I", hdr, 88, crc(bytes(e2)))
+            h = bytearray(hdr[:hsize]); struct.pack_into("<I", h, 16, 0)
+            struct.pack_into("<I", hdr, 16, crc(bytes(h)))
+            hdr_lba = struct.unpack_from("<Q", hdr, 24)[0]
+            f.seek(ent_lba * bs); f.write(e2)
+            f.seek(hdr_lba * bs); f.write(hdr)
+        f.flush(); os.fsync(f.fileno())
+    with open(DEV, "rb") as f:  # verify both copies
+        p = read_gpt(f, 1, bs); b = read_gpt(f, p[2], bs)
+        for g in (p, b):
+            j = find(g[6], g[4], g[5], f"boot_{s}")
+            assert struct.unpack_from("<Q", g[6], j * g[5] + 48)[0] == new
+    print(f"boot_{s} marked successful (primary and backup GPT verified)")
+    return 0
+
+
+sys.exit(main())

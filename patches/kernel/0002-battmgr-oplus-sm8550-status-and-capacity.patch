@@ -1,0 +1,86 @@
+--- a/drivers/power/supply/qcom_battmgr.c	2026-12-10 22:12:07.049572357 -0500
++++ b/drivers/power/supply/qcom_battmgr.c	2026-12-10 22:12:07.021572357 -0500
+@@ -695,6 +695,18 @@
+ 		status->status = status->current_now > 0 ? POWER_SUPPLY_STATUS_CHARGING :
+ 							   POWER_SUPPLY_STATUS_DISCHARGING;
+ 
++	/*
++	 * The OnePlus 11 firmware keeps BATT_STATUS at "charging" after the
++	 * charger is removed; with no USB or wireless input the pack can only
++	 * be discharging.
++	 */
++	if (!ret && battmgr->variant == OPLUS_BATTMGR_SM8550 &&
++	    !qcom_battmgr_request_property(battmgr, BATTMGR_USB_PROPERTY_GET, USB_ONLINE, 0) &&
++	    !battmgr->usb.online &&
++	    (qcom_battmgr_request_property(battmgr, BATTMGR_WLS_PROPERTY_GET, WLS_ONLINE, 0) ||
++	     !battmgr->wireless.online))
++		status->status = POWER_SUPPLY_STATUS_DISCHARGING;
++
+ out_unlock:
+ 	mutex_unlock(&battmgr->lock);
+ 	return ret;
+@@ -759,7 +771,7 @@
+ 		ret = qcom_battmgr_bat_sc8280xp_update(battmgr, psp);
+ 	else if (battmgr->variant == OPLUS_BATTMGR_KAANAPALI ||
+ 		 (battmgr->variant == OPLUS_BATTMGR_SM8550 &&
+-		  psp == POWER_SUPPLY_PROP_POWER_NOW))
++		  (psp == POWER_SUPPLY_PROP_POWER_NOW || psp == POWER_SUPPLY_PROP_STATUS)))
+ 		ret = qcom_battmgr_bat_oplus_update(battmgr, psp);
+ 	else
+ 		ret = qcom_battmgr_bat_sm8350_update(battmgr, psp);
+@@ -805,13 +817,39 @@
+ 		break;
+ 	case POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN:
+ 		if (unit != QCOM_BATTMGR_UNIT_mAh &&
+-		    battmgr->variant != OPLUS_BATTMGR_KAANAPALI)
++		    battmgr->variant != OPLUS_BATTMGR_KAANAPALI &&
++		    battmgr->variant != OPLUS_BATTMGR_SM8550)
+ 			return -ENODATA;
++		/*
++		 * The OnePlus 11 firmware's BATT_CHG_FULL_DESIGN (4.0 Ah) is not on
++		 * the same scale as its BATT_CHG_FULL (~1.9 Ah on a pack it rates at
++		 * 100% BATT_SOH). Report the design capacity implied by its own state
++		 * of health so full/design matches the firmware's health estimate.
++		 */
++		if (battmgr->variant == OPLUS_BATTMGR_SM8550) {
++			int full, soh;
++
++			mutex_lock(&battmgr->lock);
++			ret = qcom_battmgr_request_property(battmgr, BATTMGR_BAT_PROPERTY_GET,
++							    BATT_CHG_FULL, 0);
++			if (!ret)
++				ret = qcom_battmgr_request_property(battmgr,
++								    BATTMGR_BAT_PROPERTY_GET,
++								    BATT_SOH, 0);
++			full = battmgr->info.last_full_capacity;
++			soh = battmgr->status.soh_percent;
++			mutex_unlock(&battmgr->lock);
++			if (ret || soh <= 0 || soh > 100 || full <= 0)
++				return -ENODATA;
++			val->intval = full / soh * 100;
++			break;
++		}
+ 		val->intval = battmgr->info.design_capacity;
+ 		break;
+ 	case POWER_SUPPLY_PROP_CHARGE_FULL:
+ 		if (unit != QCOM_BATTMGR_UNIT_mAh &&
+-		    battmgr->variant != OPLUS_BATTMGR_KAANAPALI)
++		    battmgr->variant != OPLUS_BATTMGR_KAANAPALI &&
++		    battmgr->variant != OPLUS_BATTMGR_SM8550)
+ 			return -ENODATA;
+ 		val->intval = battmgr->info.last_full_capacity;
+ 		break;
+@@ -1628,10 +1666,13 @@
+ 		case NOTIF_OPLUS_PD_SOURCECAP_DONE:
+ 			schedule_work(&battmgr->oplus_charging_work);
+ 			power_supply_changed(battmgr->usb_psy);
++			/* Charging status follows the input (see oplus_update). */
++			power_supply_changed(battmgr->bat_psy);
+ 			return;
+ 		case NOTIF_OPLUS_TYPEC_STATE_CHANGE:
+ 		case NOTIF_OPLUS_POWER_ROLE_STATUS:
+ 			power_supply_changed(battmgr->usb_psy);
++			power_supply_changed(battmgr->bat_psy);
+ 			return;
+ 		case NOTIF_OPLUS_CID_DETECT:
+ 		case NOTIF_OPLUS_UFCS_DISABLE_MOS:

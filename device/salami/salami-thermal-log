@@ -1,0 +1,13 @@
+#!/bin/sh
+# Log the hottest thermal zone, GPU clock, CPU clocks and battery every 5 s.
+out=${1:-/var/log/salami-thermal.log}
+while :; do
+    hot=$(for z in /sys/class/thermal/thermal_zone*; do
+        t=$(cat "$z/temp" 2>/dev/null) && echo "$t $(cat "$z/type")"; done | sort -n | tail -1)
+    gpu=$(cat /sys/class/devfreq/3d00000.gpu/cur_freq 2>/dev/null)
+    cpu=$(cat /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq 2>/dev/null | tr '\n' '/')
+    bat=$(cat /sys/class/power_supply/battery/capacity 2>/dev/null)
+    pw=$(cat /sys/class/power_supply/battery/power_now 2>/dev/null)
+    echo "$(date +%T) hot=$hot gpu=$gpu cpu=$cpu bat=$bat power_uw=$pw"
+    sleep 5
+done >> "$out"

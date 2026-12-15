@@ -1,0 +1,10 @@
+#!/bin/sh
+# Show the boot logo on the panel's fbdev console until Gamescope takes over.
+IMG=/var/lib/salami/splash.xrgb
+[ -s "$IMG" ] || /usr/local/lib/salami/salami-splash-render || exit 0
+# Keep boot text (kernel warnings, systemd status) off the logo.
+echo 3 > /proc/sys/kernel/printk 2>/dev/null
+echo 0 > /sys/class/graphics/fbcon/cursor_blink 2>/dev/null
+printf '\033[?25l\033[H\033[2J' > /dev/tty1 2>/dev/null
+cat "$IMG" > /dev/fb0 2>/dev/null
+exit 0

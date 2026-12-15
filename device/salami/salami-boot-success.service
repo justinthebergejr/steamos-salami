@@ -1,0 +1,12 @@
+[Unit]
+Description=SalamiOS: mark the active A/B boot slot successful (Android boot_control equivalent)
+# Without this ABL counts slot retries down to 0 and falls back to the other
+# (Android) slot after ~7 boots.
+After=local-fs.target salami-steam.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/salami-mark-boot-successful --write
+
+[Install]
+WantedBy=graphical.target

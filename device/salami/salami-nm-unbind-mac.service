@@ -1,0 +1,6 @@
+[Unit]
+Description=SalamiOS: drop MAC bindings from Wi-Fi profiles
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/salami-nm-unbind-mac

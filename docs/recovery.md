@@ -1,0 +1,20 @@
+# CPH2451 recovery and proposed first test
+
+**2026-12-08 update:** RAM-only `fastboot boot` of `salami-cph2451-diagnostic.img` reached native PID 1 and the handset returned to crDroid unchanged (see STATUS.md). If an image hangs, hold power + volume up to force a restart; the bootloader then starts the installed slot.
+
+**Original pre-test assessment:** The owner confirms the CPH2451 bootloader is unlocked. Android reports project 22861 and slot B. crDroid exposes locked/green properties through ADB on this unlocked unit. The active boot block device is unreadable to the available ADB shell. This session has no verified firmware-specific temporary boot procedure, off-device backup or demonstrated rollback. Root in Android and authorization to boot an unsigned image are independent.
+
+## Restoration evidence
+
+The installed system identifies as crDroid v13.0-20261020. The maintainer's October OTA metadata matches both its build timestamp 1792510123 and security patch 2026-10-01. The listed ZIP is 2,541,479,805 bytes with SHA-256 `8d910539ce9cd45022a70bb80be732c1edbdcea659ce78136d64a193b3c7ce94`. Both the published SourceForge URL and the download mirror returned HTTP 404. The owner reports having no copy. The project installation guide describes a persistent installation and references a firmware requirement. Neither the newer Lineage nightly nor the OxygenOS blob-source version establishes restoration to this crDroid installation. The exact underlying OnePlus firmware remains unknown. [Historical crDroid manifest](https://github.com/crdroidandroid/android_vendor_crDroidOTA/blob/e453dd7996eecd397cf54b80427c324bbdc2d293/salami.json) · [crDroid install guide](https://crdroid.net/salami/13/install) · [LineageOS install guide](https://wiki.lineageos.org/devices/salami/install/)
+
+The published PHB110 build uses a handoff predicate for project 22811. A separate CPH2449 report describes RAM boot on an unlocked handset with modified verification state and documents failed trials with other layouts. The 12R recovery notes describe a different model, build, slot history and rollback risks. None establishes an executable recovery or RAM-boot procedure for this unit. [PHB110 source](https://github.com/qingzhou704/oneplus11-mainline-linux/blob/f0dde104e823232dd484c0087749482767492068/kernel/sm8550-oneplus-salami.dts) · [CPH2449 evidence](https://github.com/fpestudios48/salami-bootchain/blob/439677df472778d5ac07a5b32b496a81a49eb048/docs/bootchain.md) · [Aston recovery](https://github.com/Pixelgamer4k/aston-linux/blob/3eaf10680176c460ddc460c58f6877c2ef7de8b0/docs/07-safety-and-recovery.md)
+
+## Test plan once prerequisites are met
+
+1. Establish an exact CPH2451 recovery route compatible with the installed boot chain and anti-rollback state. Accept a matching authenticated package or an adequately scoped, integrity-checked backup with a usable restore procedure. Verify a separate user-data backup. Boot-partition copies alone do not restore user data.
+2. Establish which RAM-only mechanism, payload format and external log channel work under the handset's actual bootloader policy. The Lineage diagnostic is a generic ramdisk in an init_boot container, not a stand-alone temporary boot image. The mainline diagnostic's reference handoff selects another project. Stop here while those conditions hold.
+3. Once a matching test is reviewed and the owner authorizes that specific boot, record the artifact checksum, pretest slot, ROM build and idle battery state. Capture the PID 1 marker externally. Keep the run brief and at idle. A splash screen, blank screen or return to Android by itself cannot confirm Linux userspace.
+4. Verify Android returns on the original slot, build, and verification state, with normal user-data access and USB behavior. Record the native log and rollback evidence before declaring the Stage 1 gate met.
+
+The current host tests require neither root nor the missing ZIP. No backup, flash, slot switch, rollback, unlock or physical reboot was performed this session.

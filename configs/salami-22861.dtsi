@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// OnePlus 11 global (project 22861): no Pixelworks Iris 7 in the display path.
+// OnePlus' downstream driver enables Iris only on 22811 (PHB110); elsewhere DSI0
+// drives the panel directly (display-drivers dsi_iris_extended.c, dsi_iris_gpio.c).
+&salami_panel {
+	/delete-property/ clocks;
+	/delete-property/ clock-names;
+	/delete-property/ iris-v18-supply;
+	/delete-property/ iris-v09-enable-gpios;
+	/delete-property/ iris-vdd-enable-gpios;
+	/delete-property/ iris-reset-gpios;
+	/delete-property/ iris-wakeup-gpios;
+	/delete-property/ iris-abyp-ready-gpios;
+	/delete-property/ pinctrl-names;
+	/delete-property/ pinctrl-0;
+};

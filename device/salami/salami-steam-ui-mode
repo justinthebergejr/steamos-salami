@@ -1,0 +1,20 @@
+#!/bin/bash
+# Keep Steam's own Xwayland (:0) at the panel's aspect ratio.
+# With -steamos3 Steam treats the 3216x1440 internal panel as too large for its
+# UI and picks a 16:9 mode (1920x1080) from a generic list, which pillarboxes the
+# UI and makes "Native" game resolution 16:9. Gamescope lets the session set the
+# :0 size through GAMESCOPE_XWAYLAND_MODE_CONTROL (server, width, height,
+# superres); re-assert half panel resolution (20:9) whenever it drifts.
+W=${SALAMI_UI_WIDTH:-1608} H=${SALAMI_UI_HEIGHT:-720}
+export DISPLAY=:0
+# Started just before the launcher execs gamescope: wait for it and for :0.
+until pgrep -u "$(id -u)" -x gamescope-wl >/dev/null; do sleep 1; done
+until xrandr >/dev/null 2>&1; do sleep 1; done
+while pgrep -u "$(id -u)" -x gamescope-wl >/dev/null; do
+    cur=$(xrandr 2>/dev/null | sed -n 's/.* current \([0-9]*\) x \([0-9]*\),.*/\1x\2/p')
+    if [ -n "$cur" ] && [ "$cur" != "${W}x${H}" ]; then
+        xprop -root -f GAMESCOPE_XWAYLAND_MODE_CONTROL 32c \
+            -set GAMESCOPE_XWAYLAND_MODE_CONTROL "0,$W,$H,0"
+    fi
+    sleep 2
+done
